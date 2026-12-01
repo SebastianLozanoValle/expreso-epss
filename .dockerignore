@@ -1,0 +1,13 @@
+# Ningún secreto ni dato entra a la imagen
+**/.env
+**/.env.*
+!**/.env.example
+**/.dev.vars*
+dev/datos
+.git
+**/node_modules
+.next
+.astro
+.wrangler
+.venv
+graphify-out

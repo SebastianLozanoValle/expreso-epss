@@ -1,0 +1,41 @@
+# Flujo: push a `dev` → pruebas → enlace para abrir el PR → revisión y merge a `main`.
+# No despliega nada y no usa secretos. El PR lo abre (y lo firma) una persona.
+name: CI
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+
+  abrir-pr:
+    name: Enlace para abrir el PR
+    needs: pruebas
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          URL: ${{ github.server_url }}/${{ github.repository }}/compare/main...dev?expand=1
+        run: |
+          echo "## ✅ Pruebas en verde" >> "$GITHUB_STEP_SUMMARY"
+          echo "### [Abrir (o ver) el pull request de dev a main]($URL)" >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Listo para PR::$URL"

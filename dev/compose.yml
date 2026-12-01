@@ -1,0 +1,9 @@
+# Desarrollo local en Docker. Solo escucha en 127.0.0.1. Guía: LOCAL.md
+name: dev-expreso-epss
+services:
+  app:
+    profiles: [app]
+    build: { context: .., dockerfile: dev/Dockerfile }
+    command: npm run dev -- -H 0.0.0.0 -p 3000
+    env_file: local.env
+    ports: ["127.0.0.1:4119:3000"]
